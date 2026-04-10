@@ -1,17 +1,19 @@
-
 "use client"
 
-import React from 'react';
-import { cn } from '@/lib/utils';
-import { CheckCircle2, Star } from 'lucide-react';
-import { SORTEO_COMBOS } from '@/lib/tickets';
+import React from "react"
+import { cn } from "@/lib/utils"
+import { CheckCircle2, Star } from "lucide-react"
+import { SORTEO_COMBOS } from "@/lib/tickets"
 
 interface ComboSelectorProps {
-  selectedQuantity: number;
-  onSelect: (qty: number) => void;
+  selectedQuantity: number
+  onSelect: (qty: number) => void
 }
 
-const ComboSelector: React.FC<ComboSelectorProps> = ({ selectedQuantity, onSelect }) => {
+const ComboSelector: React.FC<ComboSelectorProps> = ({
+  selectedQuantity,
+  onSelect,
+}) => {
   return (
     <div className="space-y-4">
       <div className="text-center md:text-left mb-6">
@@ -70,6 +72,6 @@ const ComboSelector: React.FC<ComboSelectorProps> = ({ selectedQuantity, onSelec
       </div>
     </div>
   )
-};
+}
 
-export default ComboSelector;
+export default ComboSelector
