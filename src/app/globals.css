@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
+@theme {
+  /* Registramos las variables para que funcionen clases como bg-primary o text-foreground */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  
+  --radius-lg: var(--radius);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Valores HSL sin el prefijo hsl() para que Tailwind pueda manipular la opacidad */
+  --background: 210 15% 96%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 235 68% 42%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 199 92% 50%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 235 68% 42%;
+  --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* Mantenemos tus clases de boletas con @apply para que no tengas que cambiar el HTML/TSX migrado */
+@layer components {
+  .ticket-number {
+    @apply relative flex items-center justify-center w-full aspect-square text-sm font-semibold border rounded-lg transition-all duration-200 cursor-pointer select-none;
+    &:hover { @apply scale-105; }
+    &:active { @apply scale-95; }
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  .ticket-number.available {
+    @apply bg-white border-gray-200 text-gray-700;
+    &:hover { @apply border-primary text-primary; }
+  }
+
+  .ticket-number.selected {
+    @apply bg-primary border-primary text-white shadow-lg ring-2 ring-primary ring-offset-2;
+  }
+
+  .ticket-number.sold {
+    @apply bg-gray-100 border-gray-100 text-gray-400 cursor-not-allowed grayscale;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }
