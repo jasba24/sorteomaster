@@ -1,13 +1,14 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { UserData, SorteoState } from "../types/types"
+import { UserData, SorteoState, type RegisterFormData } from "../types/types"
 import { Ticket, ShieldCheck } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
-import LoginView from "@/views/LoginView"
+import AuthView from "@/views/AuthView"
 import SelectingView from "@/views/SelectingView"
 import SuccessView from "../views/SuccessView"
-import CheckoutView from "@/views/CheckoutView"
+import CheckoutView from "@/views/PaymentMethodView"
+import { processPurchase } from "../lib/purchaseService"
 
 const TICKET_PRICE = 10000
 
@@ -24,6 +25,10 @@ export default function Home() {
   }, [state.status])
 
   const { user, loginWithGoogle, loading: authLoading } = useAuth()
+
+  const handlerRegister = async (data: RegisterFormData) => {
+    setState((prev) => ({ ...prev, status: "checkout" }))
+  }
 
   const handleGoToCheckout = () => {
     if (!user) {
@@ -44,8 +49,52 @@ export default function Home() {
     setState((prev) => ({ ...prev, selectedQuantity: quantity }))
   }
 
-  const handleCheckoutSubmit = (userData: UserData) => {
+  /* const handleCheckoutSubmit = async (userData: UserData | RegisterFormData) => {
+    if (!user) return
+
     setState((prev) => ({ ...prev, userData, status: "processing" }))
+
+    try {
+      // Llamada al servicio de Firebase
+      const record = await processPurchase(
+        user.uid,
+        state.selectedQuantity,
+        userData,
+      )
+      setState((prev) => ({
+        ...prev,
+        status: "success",
+        purchaseRecord: record,
+      }))
+    } catch (error) {
+      console.error("Error en la compra", error)
+      alert("Hubo un problema procesando tu compra. Inténtalo de nuevo.")
+      setState((prev) => ({ ...prev, status: "checkout" }))
+    }
+  } */
+
+  const handlePaymentMethodSelect = async (method: string) => {
+    if (!user) return
+
+    setState((prev) => ({ ...prev, status: "processing" }))
+
+    try {
+      // Llamada al servicio de Firebase
+      const record = await processPurchase(
+        user.uid,
+        state.selectedQuantity,
+        state.userData as UserData,
+      )
+      setState((prev) => ({
+        ...prev,
+        status: "success",
+        purchaseRecord: record,
+      }))
+    } catch (error) {
+      console.error("Error en la compra", error)
+      alert("Hubo un problema procesando tu compra. Inténtalo de nuevo.")
+      setState((prev) => ({ ...prev, status: "checkout" }))
+    }
   }
 
   const handleReset = () => {
@@ -89,22 +138,20 @@ export default function Home() {
           />
         )}
 
-        {state.status === "checkout" && (
-          <CheckoutView
-            total={total}
-            onBack={() =>
-              setState((prev) => ({ ...prev, status: "selecting" }))
-            }
-            onSubmit={handleCheckoutSubmit}
+        {state.status === "auth" && (
+          <AuthView
+            onBack={() => setState((p) => ({ ...p, status: "selecting" }))}
+            onManualRegister={handlerRegister}
+            onSocialLogin={handleLoginAndContinue}
           />
+        )}
+
+        {state.status === "checkout" && (
+          <CheckoutView total={total} onSelect={handlePaymentMethodSelect} />
         )}
 
         {state.status === "success" && state.purchaseRecord && (
           <SuccessView record={state.purchaseRecord} onReset={handleReset} />
-        )}
-
-        {state.status === "auth" && (
-          <LoginView onLogin={handleLoginAndContinue} isLoading={authLoading} />
         )}
       </main>
 

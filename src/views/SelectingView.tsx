@@ -70,7 +70,7 @@ function SelectingView({ state, onSelect, onNext }: Props) {
                   </span>
                 </div>
                 <button
-                  onClick={() => onNext}
+                  onClick={onNext}
                   className="w-full bg-primary text-white py-4 rounded-xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all text-lg"
                 >
                   Finalizar Compra
