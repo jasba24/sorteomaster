@@ -28,7 +28,7 @@ export const useAuth = () => {
     }
   }
 
-  const logout = () => signOut(auth)
+  const logout = async () => await signOut(auth)
 
   return { user, loading, loginWithGoogle, logout }
 }
