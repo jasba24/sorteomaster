@@ -5,6 +5,11 @@ export interface UserData {
   idNumber: string;
   email: string;
   phone: string;
+  role?: 'customer' | 'admin'
+}
+
+export interface RegisterFormData extends UserData {
+  password: string
 }
 
 export interface PurchaseRecord {
@@ -22,3 +27,4 @@ export interface SorteoState {
   status: 'selecting' | 'auth' | 'checkout' | 'processing' | 'success';
   purchaseRecord: PurchaseRecord | null;
 }
+
