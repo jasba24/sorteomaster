@@ -1,135 +1,56 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
-import { UserData, SorteoState, type RegisterFormData } from "../types/types"
-import { Ticket, ShieldCheck } from "lucide-react"
-import { useAuth } from "@/hooks/useAuth"
+import { useEffect } from "react"
+
+import { ShieldCheck } from "lucide-react"
+
 import AuthView from "@/views/AuthView"
 import SelectingView from "@/views/SelectingView"
 import SuccessView from "../views/SuccessView"
 import CheckoutView from "@/views/PaymentMethodView"
-import { processPurchase } from "../lib/purchaseService"
+import ProcessingView from "@/views/ProcessingView"
+import ProfileView from "@/views/ProfileView"
+
+import CompleteProfileModal from "@/components/CompleteProfileModal"
+import Navbar from "./../components/ui/Navbar"
+import { useSorteoHandlers } from "@/hooks/useSorteoHandlers"
+import type { UserProfile } from "@/types/types"
 
 const TICKET_PRICE = 10000
 
 export default function Home() {
-  const [state, setState] = useState<SorteoState>({
-    selectedQuantity: 0,
-    userData: null,
-    status: "selecting",
-    purchaseRecord: null,
-  })
+  const {
+    user,
+    state,
+    setState,
+    handleCompleteData,
+    handleGoToCheckout,
+    handleLoginAndContinue,
+    handlePaymentMethodSelect,
+    handleReset,
+    handleSelectCombo,
+    handlerRegister,
+    handleLogout,
+  } = useSorteoHandlers()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }, [state.status])
 
-  const { user, loginWithGoogle, loading: authLoading } = useAuth()
-
-  const handlerRegister = async (data: RegisterFormData) => {
-    setState((prev) => ({ ...prev, status: "checkout" }))
-  }
-
-  const handleGoToCheckout = () => {
-    if (!user) {
-      setState((prev) => ({ ...prev, status: "auth" }))
-    } else {
-      setState((prev) => ({ ...prev, status: "checkout" }))
-    }
-  }
-
-  const handleLoginAndContinue = async () => {
-    const loggedUser = await loginWithGoogle()
-    if (loggedUser) {
-      setState((prev) => ({ ...prev, status: "checkout" }))
-    }
-  }
-
-  const handleSelectCombo = (quantity: number) => {
-    setState((prev) => ({ ...prev, selectedQuantity: quantity }))
-  }
-
-  /* const handleCheckoutSubmit = async (userData: UserData | RegisterFormData) => {
-    if (!user) return
-
-    setState((prev) => ({ ...prev, userData, status: "processing" }))
-
-    try {
-      // Llamada al servicio de Firebase
-      const record = await processPurchase(
-        user.uid,
-        state.selectedQuantity,
-        userData,
-      )
-      setState((prev) => ({
-        ...prev,
-        status: "success",
-        purchaseRecord: record,
-      }))
-    } catch (error) {
-      console.error("Error en la compra", error)
-      alert("Hubo un problema procesando tu compra. Inténtalo de nuevo.")
-      setState((prev) => ({ ...prev, status: "checkout" }))
-    }
-  } */
-
-  const handlePaymentMethodSelect = async (method: string) => {
-    if (!user) return
-
-    setState((prev) => ({ ...prev, status: "processing" }))
-
-    try {
-      // Llamada al servicio de Firebase
-      const record = await processPurchase(
-        user.uid,
-        state.selectedQuantity,
-        state.userData as UserData,
-      )
-      setState((prev) => ({
-        ...prev,
-        status: "success",
-        purchaseRecord: record,
-      }))
-    } catch (error) {
-      console.error("Error en la compra", error)
-      alert("Hubo un problema procesando tu compra. Inténtalo de nuevo.")
-      setState((prev) => ({ ...prev, status: "checkout" }))
-    }
-  }
-
-  const handleReset = () => {
-    setState({
-      selectedQuantity: 0,
-      userData: null,
-      status: "selecting",
-      purchaseRecord: null,
-    })
-  }
-
   const total = state.selectedQuantity * TICKET_PRICE
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <nav className="h-16 bg-white border-b flex items-center sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 w-full flex justify-between items-center">
-          <div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={handleReset}
-          >
-            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white">
-              <Ticket className="w-6 h-6" />
-            </div>
-            <span className="text-xl font-black">
-              Sorteo<span className="text-accent">Master</span>
-            </span>
-          </div>
-          <button className="text-sm font-bold text-primary hover:underline">
-            Sorteos Activos
-          </button>
-        </div>
-      </nav>
+      <Navbar
+        user={user}
+        onReset={handleReset}
+        onLogout={handleLogout}
+        onNavigate={(s) => setState((p) => ({ ...p, status: s }))}
+      />
 
       <main className="flex-1 max-w-6xl mx-auto w-full p-4 md:py-10 space-y-8">
+        {state.status === "processing" && <ProcessingView />}
+
         {state.status === "selecting" && (
           <SelectingView
             state={state}
@@ -143,6 +64,17 @@ export default function Home() {
             onBack={() => setState((p) => ({ ...p, status: "selecting" }))}
             onManualRegister={handlerRegister}
             onSocialLogin={handleLoginAndContinue}
+          />
+        )}
+
+        {state.status === "complete-profile" && (
+          <CompleteProfileModal onComplete={handleCompleteData} />
+        )}
+
+        {state.status === "profile" && (
+          <ProfileView
+            profile={state.userData as UserProfile}
+            onLogout={handleLogout}
           />
         )}
 
