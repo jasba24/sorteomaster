@@ -4,37 +4,74 @@ import React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { UserData } from "../../types/types"
-import { ArrowRight, User, Mail, CreditCard, Phone } from "lucide-react"
+import type { RegisterFormData } from "../../types/types"
+import { User, Mail, CreditCard, Phone, Lock } from "lucide-react"
+import Image from "next/image"
 
 const schema = z.object({
   firstName: z.string().min(2, "Nombre requerido"),
   idNumber: z.string().min(6, "Cédula inválida"),
   email: z.string().email("Email inválido"),
   phone: z.string().min(10, "Celular inválido"),
+  password: z.string().min(6, "la contraseña debe tener al menos 6 caracteres"),
 })
 
 interface Props {
-  onSubmit: (data: UserData) => void
+  onSocialLogin: (provider: "google" | "facebook") => void
+  onSubmit: (data: RegisterFormData) => void
   onBack: () => void
-  total: number
 }
 
-const CheckoutForm: React.FC<Props> = ({ onSubmit, onBack, total }) => {
+const RegisterForm: React.FC<Props> = ({ onSubmit, onBack, onSocialLogin }) => {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<UserData>({
+  } = useForm({
     resolver: zodResolver(schema),
   })
 
   return (
-    <div className="max-w-xl mx-auto bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100 animate-fade-in-up">
-      <h2 className="text-2xl font-bold mb-2">Datos de Registro</h2>
+    <div className="max-w-2xl mx-auto bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100 animate-fade-in-up">
+      <h2 className="text-2xl font-bold mb-2">Crea tu cuenta</h2>
       <p className="text-gray-500 mb-8 text-sm">
-        Tus boletos se enviarán a este correo.
+        Para asegurar tus boletas y procesar el pago
       </p>
+
+      {/* Botones de Redes Sociales */}
+      <div className="grid grid-cols-1 md:grid-cols2 gap-4 mb-8">
+        <button
+          onClick={() => onSocialLogin("google")}
+          className="flex items-center justify-center gap-2 py-3 border-2 border-gray-100 rounded-2xl hover:bg-gray-50 transition-all font-bold text-sm"
+        >
+          <Image
+            src="https://www.google.com/favicon.ico"
+            alt="Google icon"
+            width={18}
+            height={18}
+          />
+          Google
+        </button>
+        <button
+          onClick={() => onSocialLogin("facebook")}
+          className="flex items-center justify-center gap-2 py-3 bg-[#1877F2] text-white rounded-2xl hover:opacity-90 transition-all font-bold text-sm"
+        >
+          <Image
+            src="https://facebook.com/favicon.ico"
+            alt="Facebook icon"
+            width={18}
+            height={18}
+          />
+          Facebook
+        </button>
+      </div>
+
+      <div className="relative mb-8 text-center">
+        <hr className="border-gray-100" />
+        <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+          O regístrate con email
+        </span>
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
@@ -123,16 +160,23 @@ const CheckoutForm: React.FC<Props> = ({ onSubmit, onBack, total }) => {
           )}
         </div>
 
-        <div className="pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-center md:text-left">
-            <p className="text-xs text-gray-400 font-bold uppercase">
-              Total a Pagar
-            </p>
-            <p className="text-3xl font-black text-primary">
-              ${total.toLocaleString()}
-            </p>
+        <div className="space-y-1">
+          <label className="text-[10px] font-black text-gray-400 uppercase ml-1">
+            Contraseña
+          </label>
+          <div className="relative">
+            <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-300" />
+            <input
+              type="password"
+              {...register("password")}
+              className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-100 focus:border-primary focus:outline-none text-sm"
+              placeholder="******"
+            />
           </div>
-          <div className="flex gap-2 w-full md:w-auto">
+        </div>
+
+        <div className="pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row gap-2 w-full md:w-auto">
             <button
               type="button"
               onClick={onBack}
@@ -143,9 +187,9 @@ const CheckoutForm: React.FC<Props> = ({ onSubmit, onBack, total }) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 md:flex-none bg-primary text-white px-8 py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+              className="flex-1 md:flex-none bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
             >
-              Pagar Ahora <ArrowRight className="w-5 h-5" />
+              {isSubmitting ? "Creando cuenta" : "Registrarme y continuar"}
             </button>
           </div>
         </div>
@@ -154,4 +198,4 @@ const CheckoutForm: React.FC<Props> = ({ onSubmit, onBack, total }) => {
   )
 }
 
-export default CheckoutForm
+export default RegisterForm
